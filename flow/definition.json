@@ -1,0 +1,907 @@
+{
+  "_hinweis": "ENTWURF, nicht importierbar. Erzeugt von werkzeuge/flow_definition_erzeugen.py. Platzhalter in GROSSBUCHSTABEN. Nach dem Bau im Testtenant durch den echten Export ersetzen.",
+  "_teams_kanaele": {
+    "Hardware": "IT-Support / Arbeitsplatz",
+    "Software": "IT-Support / Arbeitsplatz",
+    "Zugang & Konto": "IT-Support / Konten",
+    "Netzwerk & WLAN": "IT-Support / Infrastruktur",
+    "Drucker": "IT-Support / Arbeitsplatz",
+    "Neuanschaffung": "IT-Support / Beschaffung",
+    "Sonstiges": "IT-Support / Allgemein"
+  },
+  "connectionReferences": {
+    "shared_microsoftforms": {
+      "connectionName": "VERBINDUNG",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_microsoftforms"
+    },
+    "shared_commondataserviceforapps": {
+      "connectionName": "VERBINDUNG",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+    },
+    "shared_sharepointonline": {
+      "connectionName": "VERBINDUNG",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+    },
+    "shared_office365": {
+      "connectionName": "VERBINDUNG",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_office365"
+    },
+    "shared_teams": {
+      "connectionName": "VERBINDUNG",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_teams"
+    },
+    "shared_approvals": {
+      "connectionName": "VERBINDUNG",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+    }
+  },
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "$connections": {
+        "defaultValue": {},
+        "type": "Object"
+      },
+      "$authentication": {
+        "defaultValue": {},
+        "type": "SecureObject"
+      }
+    },
+    "triggers": {
+      "Neue_Formularantwort": {
+        "type": "OpenApiConnectionWebhook",
+        "inputs": {
+          "host": {
+            "connectionName": "shared_microsoftforms",
+            "operationId": "CreateFormWebhook",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_microsoftforms"
+          },
+          "parameters": {
+            "form_id": "FORMULAR_ID"
+          },
+          "authentication": "@parameters('$authentication')"
+        }
+      }
+    },
+    "actions": {
+      "Antwortdetails_abrufen": {
+        "type": "OpenApiConnection",
+        "inputs": {
+          "host": {
+            "connectionName": "shared_microsoftforms",
+            "operationId": "GetFormResponseById",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_microsoftforms"
+          },
+          "parameters": {
+            "form_id": "FORMULAR_ID",
+            "response_id": "@triggerOutputs()?['body/resourceData/responseId']"
+          },
+          "authentication": "@parameters('$authentication')"
+        },
+        "runAfter": {}
+      },
+      "Text_klein": {
+        "type": "Compose",
+        "inputs": "@toLower(concat(outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_BETREFF'], ' ', outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_BESCHREIBUNG']))",
+        "runAfter": {
+          "Antwortdetails_abrufen": [
+            "Succeeded"
+          ]
+        }
+      },
+      "Init_varKategorie": {
+        "type": "InitializeVariable",
+        "inputs": {
+          "variables": [
+            {
+              "name": "varKategorie",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "runAfter": {
+          "Text_klein": [
+            "Succeeded"
+          ]
+        }
+      },
+      "Init_varDringlichkeit": {
+        "type": "InitializeVariable",
+        "inputs": {
+          "variables": [
+            {
+              "name": "varDringlichkeit",
+              "type": "string",
+              "value": "Normal"
+            }
+          ]
+        },
+        "runAfter": {
+          "Init_varKategorie": [
+            "Succeeded"
+          ]
+        }
+      },
+      "Init_varGenehmigung": {
+        "type": "InitializeVariable",
+        "inputs": {
+          "variables": [
+            {
+              "name": "varGenehmigung",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "runAfter": {
+          "Init_varDringlichkeit": [
+            "Succeeded"
+          ]
+        }
+      },
+      "Init_varZusammenfassung": {
+        "type": "InitializeVariable",
+        "inputs": {
+          "variables": [
+            {
+              "name": "varZusammenfassung",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "runAfter": {
+          "Init_varGenehmigung": [
+            "Succeeded"
+          ]
+        }
+      },
+      "Init_varQuelle": {
+        "type": "InitializeVariable",
+        "inputs": {
+          "variables": [
+            {
+              "name": "varQuelle",
+              "type": "string",
+              "value": "KI"
+            }
+          ]
+        },
+        "runAfter": {
+          "Init_varZusammenfassung": [
+            "Succeeded"
+          ]
+        }
+      },
+      "Init_varManuell": {
+        "type": "InitializeVariable",
+        "inputs": {
+          "variables": [
+            {
+              "name": "varManuell",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "runAfter": {
+          "Init_varQuelle": [
+            "Succeeded"
+          ]
+        }
+      },
+      "Init_varHinweise": {
+        "type": "InitializeVariable",
+        "inputs": {
+          "variables": [
+            {
+              "name": "varHinweise",
+              "type": "array",
+              "value": []
+            }
+          ]
+        },
+        "runAfter": {
+          "Init_varManuell": [
+            "Succeeded"
+          ]
+        }
+      },
+      "KI_Einordnung": {
+        "type": "OpenApiConnection",
+        "inputs": {
+          "host": {
+            "connectionName": "shared_commondataserviceforapps",
+            "operationId": "aibuilderpredict_customprompt",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+          },
+          "parameters": {
+            "recordId": "PROMPT_ID_IT_ANFRAGEN",
+            "item/requestv2/Anfrage": "Betreff: @{outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_BETREFF']}\nBeschreibung: @{outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_BESCHREIBUNG']}\nAbteilung: @{outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_ABTEILUNG']}"
+          },
+          "authentication": "@parameters('$authentication')"
+        },
+        "runAfter": {
+          "Init_varHinweise": [
+            "Succeeded"
+          ]
+        },
+        "description": "AI Builder: Prompt ausführen. operationId und Feldnamen nach bestem Wissen, beim Bau aus dem echten Export übernehmen."
+      },
+      "KI-Antwort_pruefen": {
+        "type": "ParseJson",
+        "inputs": {
+          "content": "@outputs('KI_Einordnung')?['body/responsev2/predictionOutput/text']",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "kategorie": {
+                "type": "string",
+                "enum": [
+                  "Hardware",
+                  "Software",
+                  "Zugang & Konto",
+                  "Netzwerk & WLAN",
+                  "Drucker",
+                  "Neuanschaffung",
+                  "Sonstiges"
+                ]
+              },
+              "dringlichkeit": {
+                "type": "string",
+                "enum": [
+                  "Niedrig",
+                  "Normal",
+                  "Hoch",
+                  "Kritisch"
+                ]
+              },
+              "genehmigung_noetig": {
+                "type": "boolean"
+              },
+              "grund": {
+                "type": "string"
+              },
+              "zusammenfassung": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "personenbezogene_daten": {
+                "type": "boolean"
+              },
+              "sicherheit": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "kategorie",
+              "dringlichkeit",
+              "genehmigung_noetig",
+              "zusammenfassung",
+              "personenbezogene_daten",
+              "sicherheit"
+            ]
+          }
+        },
+        "runAfter": {
+          "KI_Einordnung": [
+            "Succeeded"
+          ]
+        }
+      },
+      "KI_uebernehmen": {
+        "type": "Scope",
+        "runAfter": {
+          "KI-Antwort_pruefen": [
+            "Succeeded"
+          ]
+        },
+        "actions": {
+          "Kategorie_KI": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "varKategorie",
+              "value": "@body('KI-Antwort_pruefen')?['kategorie']"
+            },
+            "runAfter": {}
+          },
+          "Dringlichkeit_KI": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "varDringlichkeit",
+              "value": "@body('KI-Antwort_pruefen')?['dringlichkeit']"
+            },
+            "runAfter": {
+              "Kategorie_KI": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Genehmigung_KI": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "varGenehmigung",
+              "value": "@body('KI-Antwort_pruefen')?['genehmigung_noetig']"
+            },
+            "runAfter": {
+              "Dringlichkeit_KI": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Zusammenfassung_KI": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "varZusammenfassung",
+              "value": "@body('KI-Antwort_pruefen')?['zusammenfassung']"
+            },
+            "runAfter": {
+              "Genehmigung_KI": [
+                "Succeeded"
+              ]
+            }
+          },
+          "KI_unsicher": {
+            "type": "If",
+            "runAfter": {
+              "Zusammenfassung_KI": [
+                "Succeeded"
+              ]
+            },
+            "expression": {
+              "less": [
+                "@float(body('KI-Antwort_pruefen')?['sicherheit'])",
+                0.6
+              ]
+            },
+            "actions": {
+              "Manuell_wegen_Unsicherheit": {
+                "type": "SetVariable",
+                "inputs": {
+                  "name": "varManuell",
+                  "value": true
+                },
+                "runAfter": {}
+              }
+            },
+            "else": {
+              "actions": {}
+            }
+          }
+        }
+      },
+      "Fallback_Regeln": {
+        "type": "Scope",
+        "runAfter": {
+          "KI-Antwort_pruefen": [
+            "Failed",
+            "Skipped",
+            "TimedOut"
+          ]
+        },
+        "description": "Läuft, wenn die KI ausfällt (z. B. keine Credits) oder ungültiges JSON liefert.",
+        "actions": {
+          "Kategorie_Regeln": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "varKategorie",
+              "value": "@if(or(contains(outputs('Text_klein'), 'neuer laptop'), contains(outputs('Text_klein'), 'neues notebook'), contains(outputs('Text_klein'), 'neuen monitor'), contains(outputs('Text_klein'), 'zweiten monitor'), contains(outputs('Text_klein'), 'anschaffen'), contains(outputs('Text_klein'), 'bestellen'), contains(outputs('Text_klein'), 'kaufen'), contains(outputs('Text_klein'), 'neue lizenz'), contains(outputs('Text_klein'), 'lizenz kaufen')), 'Neuanschaffung', if(or(contains(outputs('Text_klein'), 'passwort'), contains(outputs('Text_klein'), 'kennwort'), contains(outputs('Text_klein'), 'gesperrt'), contains(outputs('Text_klein'), 'anmeld'), contains(outputs('Text_klein'), 'login'), contains(outputs('Text_klein'), 'mfa'), contains(outputs('Text_klein'), 'authenticator'), contains(outputs('Text_klein'), 'zugriff'), contains(outputs('Text_klein'), 'berechtigung'), contains(outputs('Text_klein'), 'freigabe'), contains(outputs('Text_klein'), 'konto')), 'Zugang & Konto', if(or(contains(outputs('Text_klein'), 'wlan'), contains(outputs('Text_klein'), 'wifi'), contains(outputs('Text_klein'), 'netzwerk'), contains(outputs('Text_klein'), 'internet'), contains(outputs('Text_klein'), 'vpn'), contains(outputs('Text_klein'), 'lan'), contains(outputs('Text_klein'), 'keine verbindung')), 'Netzwerk & WLAN', if(or(contains(outputs('Text_klein'), 'drucker'), contains(outputs('Text_klein'), 'druck'), contains(outputs('Text_klein'), 'scanner'), contains(outputs('Text_klein'), 'toner')), 'Drucker', if(or(contains(outputs('Text_klein'), 'laptop'), contains(outputs('Text_klein'), 'notebook'), contains(outputs('Text_klein'), 'monitor'), contains(outputs('Text_klein'), 'bildschirm'), contains(outputs('Text_klein'), 'maus'), contains(outputs('Text_klein'), 'tastatur'), contains(outputs('Text_klein'), 'dockingstation'), contains(outputs('Text_klein'), 'akku'), contains(outputs('Text_klein'), 'headset'), contains(outputs('Text_klein'), 'handy'), contains(outputs('Text_klein'), 'smartphone')), 'Hardware', if(or(contains(outputs('Text_klein'), 'outlook'), contains(outputs('Text_klein'), 'teams'), contains(outputs('Text_klein'), 'excel'), contains(outputs('Text_klein'), 'word'), contains(outputs('Text_klein'), 'onedrive'), contains(outputs('Text_klein'), 'sharepoint'), contains(outputs('Text_klein'), 'programm'), contains(outputs('Text_klein'), 'software'), contains(outputs('Text_klein'), 'update'), contains(outputs('Text_klein'), 'app '), contains(outputs('Text_klein'), 'absturz'), contains(outputs('Text_klein'), 'fehlermeldung')), 'Software', 'Sonstiges'))))))"
+            },
+            "runAfter": {}
+          },
+          "Zusammenfassung_Regeln": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "varZusammenfassung",
+              "value": "@{take(outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_BESCHREIBUNG'], 300)}"
+            },
+            "runAfter": {
+              "Kategorie_Regeln": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Quelle_Regeln": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "varQuelle",
+              "value": "Regeln"
+            },
+            "runAfter": {
+              "Zusammenfassung_Regeln": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Manuell_wegen_Fallback": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "varManuell",
+              "value": true
+            },
+            "runAfter": {
+              "Quelle_Regeln": [
+                "Succeeded"
+              ]
+            }
+          }
+        }
+      },
+      "Leitplanken": {
+        "type": "Scope",
+        "runAfter": {
+          "KI_uebernehmen": [
+            "Succeeded",
+            "Skipped"
+          ],
+          "Fallback_Regeln": [
+            "Succeeded",
+            "Skipped"
+          ]
+        },
+        "description": "Die KI schlägt vor, diese Regeln setzen die Grenzen.",
+        "actions": {
+          "Dringlichkeit_mind_Selbsteinschaetzung": {
+            "type": "Compose",
+            "runAfter": {},
+            "description": "Höhere von KI-Dringlichkeit und Selbsteinschätzung. Reihenfolge über die Position im Text.",
+            "inputs": "@if(greater(indexOf('Niedrig Normal Hoch Kritisch', outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_DRINGLICHKEIT']), indexOf('Niedrig Normal Hoch Kritisch', variables('varDringlichkeit'))), outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_DRINGLICHKEIT'], variables('varDringlichkeit'))"
+          },
+          "Selbsteinschaetzung_uebernehmen": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "varDringlichkeit",
+              "value": "@outputs('Dringlichkeit_mind_Selbsteinschaetzung')"
+            },
+            "runAfter": {
+              "Dringlichkeit_mind_Selbsteinschaetzung": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Genehmigung_ergaenzen": {
+            "type": "If",
+            "expression": {
+              "or": [
+                {
+                  "equals": [
+                    "@variables('varKategorie')",
+                    "Neuanschaffung"
+                  ]
+                },
+                {
+                  "contains": [
+                    "@outputs('Text_klein')",
+                    "admin"
+                  ]
+                },
+                {
+                  "contains": [
+                    "@outputs('Text_klein')",
+                    "administrator"
+                  ]
+                },
+                {
+                  "contains": [
+                    "@outputs('Text_klein')",
+                    "lokale rechte"
+                  ]
+                },
+                {
+                  "contains": [
+                    "@outputs('Text_klein')",
+                    "installationsrechte"
+                  ]
+                },
+                {
+                  "contains": [
+                    "@outputs('Text_klein')",
+                    "kosten"
+                  ]
+                },
+                {
+                  "contains": [
+                    "@outputs('Text_klein')",
+                    "bestellen"
+                  ]
+                },
+                {
+                  "contains": [
+                    "@outputs('Text_klein')",
+                    "kaufen"
+                  ]
+                },
+                {
+                  "contains": [
+                    "@outputs('Text_klein')",
+                    "anschaffen"
+                  ]
+                },
+                {
+                  "contains": [
+                    "@outputs('Text_klein')",
+                    "lizenz"
+                  ]
+                }
+              ]
+            },
+            "actions": {
+              "Genehmigung_erzwingen": {
+                "type": "SetVariable",
+                "inputs": {
+                  "name": "varGenehmigung",
+                  "value": true
+                },
+                "runAfter": {}
+              }
+            },
+            "else": {
+              "actions": {}
+            },
+            "runAfter": {
+              "Selbsteinschaetzung_uebernehmen": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Dringlichkeit_Untergrenze": {
+            "type": "If",
+            "runAfter": {
+              "Genehmigung_ergaenzen": [
+                "Succeeded"
+              ]
+            },
+            "description": "Nie unter die Selbsteinschätzung. Ausfall bei mehreren Personen: mindestens Hoch. (Vereinfachte Darstellung der Python-Regel.)",
+            "expression": {
+              "and": [
+                {
+                  "equals": [
+                    "@{outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_MEHRERE_BETROFFEN']}",
+                    "Ja"
+                  ]
+                },
+                {
+                  "or": [
+                    {
+                      "equals": [
+                        "@variables('varKategorie')",
+                        "Netzwerk & WLAN"
+                      ]
+                    },
+                    {
+                      "equals": [
+                        "@variables('varKategorie')",
+                        "Zugang & Konto"
+                      ]
+                    },
+                    {
+                      "contains": [
+                        "@outputs('Text_klein')",
+                        "niemand"
+                      ]
+                    },
+                    {
+                      "contains": [
+                        "@outputs('Text_klein')",
+                        "alle"
+                      ]
+                    },
+                    {
+                      "contains": [
+                        "@outputs('Text_klein')",
+                        "ganze abteilung"
+                      ]
+                    },
+                    {
+                      "contains": [
+                        "@outputs('Text_klein')",
+                        "gesamte"
+                      ]
+                    },
+                    {
+                      "contains": [
+                        "@outputs('Text_klein')",
+                        "ausgefallen"
+                      ]
+                    },
+                    {
+                      "contains": [
+                        "@outputs('Text_klein')",
+                        "geht nichts"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "or": [
+                    {
+                      "equals": [
+                        "@variables('varDringlichkeit')",
+                        "Niedrig"
+                      ]
+                    },
+                    {
+                      "equals": [
+                        "@variables('varDringlichkeit')",
+                        "Normal"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "actions": {
+              "Auf_Hoch_setzen": {
+                "type": "SetVariable",
+                "inputs": {
+                  "name": "varDringlichkeit",
+                  "value": "Hoch"
+                },
+                "runAfter": {}
+              }
+            },
+            "else": {
+              "actions": {}
+            }
+          }
+        }
+      },
+      "Eintrag_anlegen": {
+        "type": "OpenApiConnection",
+        "inputs": {
+          "host": {
+            "connectionName": "shared_sharepointonline",
+            "operationId": "PostItem",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+          },
+          "parameters": {
+            "dataset": "https://TENANT.sharepoint.com/sites/IT",
+            "table": "LISTEN_ID_IT_ANFRAGEN",
+            "item/Title": "@{outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_BETREFF']}",
+            "item/Kategorie/Value": "@variables('varKategorie')",
+            "item/Dringlichkeit/Value": "@variables('varDringlichkeit')",
+            "item/Zusammenfassung": "@variables('varZusammenfassung')",
+            "item/Beschreibung": "@{outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_BESCHREIBUNG']}",
+            "item/Antragsteller/Claims": "@{outputs('Antwortdetails_abrufen')?['body/responder']}",
+            "item/Abteilung/Value": "@{outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_ABTEILUNG']}",
+            "item/GenehmigungNoetig": "@variables('varGenehmigung')",
+            "item/Quelle/Value": "@variables('varQuelle')",
+            "item/Status/Value": "@if(variables('varManuell'), 'Manuelle Prüfung', if(variables('varGenehmigung'), 'Genehmigung ausstehend', 'Neu'))"
+          },
+          "authentication": "@parameters('$authentication')"
+        },
+        "runAfter": {
+          "Leitplanken": [
+            "Succeeded"
+          ]
+        }
+      },
+      "Bestaetigung_senden": {
+        "type": "OpenApiConnection",
+        "inputs": {
+          "host": {
+            "connectionName": "shared_office365",
+            "operationId": "SendEmailV2",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+          },
+          "parameters": {
+            "emailMessage/To": "@{outputs('Antwortdetails_abrufen')?['body/responder']}",
+            "emailMessage/Subject": "IT-Anfrage erhalten: @{body('Eintrag_anlegen')?['Title']} (Nr. @{body('Eintrag_anlegen')?['ID']})",
+            "emailMessage/Body": "<p>Danke, Ihre Anfrage ist bei der IT eingelangt.</p><p>Einordnung: @{variables('varKategorie')}, Dringlichkeit @{variables('varDringlichkeit')}.</p><p>@{if(variables('varGenehmigung'), 'Diese Anfrage braucht eine Freigabe Ihrer Abteilungsleitung. Wir melden uns, sobald sie vorliegt.', 'Wir kümmern uns darum.')}</p>"
+          },
+          "authentication": "@parameters('$authentication')"
+        },
+        "runAfter": {
+          "Eintrag_anlegen": [
+            "Succeeded"
+          ]
+        }
+      },
+      "Genehmigung_noetig": {
+        "type": "If",
+        "runAfter": {
+          "Bestaetigung_senden": [
+            "Succeeded"
+          ]
+        },
+        "expression": {
+          "and": [
+            {
+              "equals": [
+                "@variables('varGenehmigung')",
+                true
+              ]
+            },
+            {
+              "equals": [
+                "@variables('varManuell')",
+                false
+              ]
+            }
+          ]
+        },
+        "actions": {
+          "Genehmigung_einholen": {
+            "type": "OpenApiConnection",
+            "inputs": {
+              "host": {
+                "connectionName": "shared_approvals",
+                "operationId": "StartAndWaitForAnApproval",
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+              },
+              "parameters": {
+                "approvalType": "Basic",
+                "WebhookApprovalCreationInput/title": "IT-Anfrage freigeben: @{body('Eintrag_anlegen')?['Title']}",
+                "WebhookApprovalCreationInput/assignedTo": "@{body('Genehmiger_suchen')?['value']?[0]?['Genehmiger']?['Email']}",
+                "WebhookApprovalCreationInput/details": "@{variables('varZusammenfassung')}\n\nAntragsteller: @{outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_NAME']}\nKategorie: @{variables('varKategorie')}",
+                "WebhookApprovalCreationInput/itemLink": "@body('Eintrag_anlegen')?['{Link}']",
+                "WebhookApprovalCreationInput/itemLinkDescription": "Anfrage in SharePoint öffnen",
+                "WebhookApprovalCreationInput/enableNotifications": true
+              },
+              "authentication": "@parameters('$authentication')"
+            },
+            "runAfter": {
+              "Genehmiger_suchen": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Genehmiger_suchen": {
+            "type": "OpenApiConnection",
+            "inputs": {
+              "host": {
+                "connectionName": "shared_sharepointonline",
+                "operationId": "GetItems",
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+              },
+              "parameters": {
+                "dataset": "https://TENANT.sharepoint.com/sites/IT",
+                "table": "LISTEN_ID_GENEHMIGER",
+                "$filter": "Abteilung eq '@{outputs('Antwortdetails_abrufen')?['body/FRAGE_ID_ABTEILUNG']}'",
+                "$top": 1
+              },
+              "authentication": "@parameters('$authentication')"
+            },
+            "runAfter": {}
+          },
+          "Ergebnis_der_Freigabe": {
+            "type": "If",
+            "runAfter": {
+              "Genehmigung_einholen": [
+                "Succeeded"
+              ]
+            },
+            "expression": {
+              "equals": [
+                "@body('Genehmigung_einholen')?['outcome']",
+                "Approve"
+              ]
+            },
+            "actions": {
+              "Status_Genehmigt": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_sharepointonline",
+                    "operationId": "PatchItem",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                  },
+                  "parameters": {
+                    "dataset": "https://TENANT.sharepoint.com/sites/IT",
+                    "table": "LISTEN_ID_IT_ANFRAGEN",
+                    "id": "@body('Eintrag_anlegen')?['ID']",
+                    "item/Status/Value": "Genehmigt"
+                  },
+                  "authentication": "@parameters('$authentication')"
+                },
+                "runAfter": {}
+              },
+              "Teams_nach_Freigabe": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_teams",
+                    "operationId": "PostMessageToConversation",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                  },
+                  "parameters": {
+                    "poster": "Flow bot",
+                    "location": "Channel",
+                    "body/recipient/groupId": "TEAM_ID_IT",
+                    "body/recipient/channelId": "KANAL_ID_NACH_KATEGORIE",
+                    "body/messageBody": "<p><b>Neue IT-Anfrage Nr. @{body('Eintrag_anlegen')?['ID']}</b> (@{variables('varKategorie')}, @{variables('varDringlichkeit')})</p><p>@{variables('varZusammenfassung')}</p><p>Quelle der Einordnung: @{variables('varQuelle')}</p>"
+                  },
+                  "authentication": "@parameters('$authentication')"
+                },
+                "runAfter": {
+                  "Status_Genehmigt": [
+                    "Succeeded"
+                  ]
+                },
+                "description": "Postet nur die Zusammenfassung, nie die volle Beschreibung (Datenschutz)."
+              }
+            },
+            "else": {
+              "actions": {
+                "Status_Abgelehnt": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PatchItem",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "https://TENANT.sharepoint.com/sites/IT",
+                      "table": "LISTEN_ID_IT_ANFRAGEN",
+                      "id": "@body('Eintrag_anlegen')?['ID']",
+                      "item/Status/Value": "Abgelehnt"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                },
+                "Ablehnung_mitteilen": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@{outputs('Antwortdetails_abrufen')?['body/responder']}",
+                      "emailMessage/Subject": "IT-Anfrage abgelehnt: @{body('Eintrag_anlegen')?['Title']}",
+                      "emailMessage/Body": "<p>Ihre Abteilungsleitung hat die Anfrage nicht freigegeben.</p><p>Kommentar: @{body('Genehmigung_einholen')?['responses']?[0]?['comments']}</p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {
+                    "Status_Abgelehnt": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "actions": {
+            "Teams_ohne_Freigabe": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_teams",
+                  "operationId": "PostMessageToConversation",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                },
+                "parameters": {
+                  "poster": "Flow bot",
+                  "location": "Channel",
+                  "body/recipient/groupId": "TEAM_ID_IT",
+                  "body/recipient/channelId": "KANAL_ID_NACH_KATEGORIE",
+                  "body/messageBody": "<p><b>Neue IT-Anfrage Nr. @{body('Eintrag_anlegen')?['ID']}</b> (@{variables('varKategorie')}, @{variables('varDringlichkeit')})</p><p>@{variables('varZusammenfassung')}</p><p>Quelle der Einordnung: @{variables('varQuelle')}</p>"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {},
+              "description": "Postet nur die Zusammenfassung, nie die volle Beschreibung (Datenschutz)."
+            }
+          }
+        }
+      }
+    }
+  }
+}

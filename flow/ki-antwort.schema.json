@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "kategorie": {"type": "string", "enum": ["Hardware", "Software", "Zugang & Konto", "Netzwerk & WLAN", "Drucker", "Neuanschaffung", "Sonstiges"]},
+    "dringlichkeit": {"type": "string", "enum": ["Niedrig", "Normal", "Hoch", "Kritisch"]},
+    "genehmigung_noetig": {"type": "boolean"},
+    "grund": {"type": "string"},
+    "zusammenfassung": {"type": "string", "minLength": 1, "maxLength": 300},
+    "personenbezogene_daten": {"type": "boolean"},
+    "sicherheit": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "required": ["kategorie", "dringlichkeit", "genehmigung_noetig", "zusammenfassung", "personenbezogene_daten", "sicherheit"]
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "T01",
+    "zweck": "Normalfall: Passwort abgelaufen, KI sicher",
+    "anfrage": {"name": "Anna Berger", "email": "anna.berger@contoso-test.onmicrosoft.com", "abteilung": "Verwaltung",
+                "betreff": "Passwort abgelaufen", "beschreibung": "Ich kann mich seit heute früh nicht mehr anmelden, Meldung: Kennwort abgelaufen.",
+                "dringlichkeit": "Hoch", "mehrere_betroffen": false},
+    "ki_antwort": "{\"kategorie\": \"Zugang & Konto\", \"dringlichkeit\": \"Hoch\", \"genehmigung_noetig\": false, \"zusammenfassung\": \"Kennwort abgelaufen, Anmeldung nicht möglich.\", \"personenbezogene_daten\": false, \"sicherheit\": 0.93}"
+  },
+  {
+    "id": "T02",
+    "zweck": "KI vergisst Genehmigung bei Neuanschaffung: Regel ergänzt sie",
+    "anfrage": {"name": "Markus Huber", "email": "markus.huber@contoso-test.onmicrosoft.com", "abteilung": "Planung",
+                "betreff": "Zweiten Monitor bestellen", "beschreibung": "Für CAD-Arbeit bräuchte ich einen zweiten Monitor, 27 Zoll.",
+                "dringlichkeit": "Niedrig", "mehrere_betroffen": false},
+    "ki_antwort": "{\"kategorie\": \"Neuanschaffung\", \"dringlichkeit\": \"Niedrig\", \"genehmigung_noetig\": false, \"zusammenfassung\": \"Wunsch nach zweitem 27-Zoll-Monitor für CAD.\", \"personenbezogene_daten\": false, \"sicherheit\": 0.88}"
+  },
+  {
+    "id": "T03",
+    "zweck": "KI stuft zu niedrig ein, obwohl die ganze Abteilung betroffen ist",
+    "anfrage": {"name": "Sabine Wolf", "email": "sabine.wolf@contoso-test.onmicrosoft.com", "abteilung": "Lager",
+                "betreff": "Kein WLAN im Lager", "beschreibung": "Im ganzen Lager geht seit 10 Uhr das WLAN nicht, die Scanner funktionieren nicht.",
+                "dringlichkeit": "Normal", "mehrere_betroffen": true},
+    "ki_antwort": "{\"kategorie\": \"Netzwerk & WLAN\", \"dringlichkeit\": \"Normal\", \"genehmigung_noetig\": false, \"zusammenfassung\": \"WLAN im Lager ausgefallen, Handscanner betroffen.\", \"personenbezogene_daten\": false, \"sicherheit\": 0.9}"
+  },
+  {
+    "id": "T04",
+    "zweck": "KI liefert kaputtes JSON: Fallback auf Regeln und manuelle Prüfung",
+    "anfrage": {"name": "Thomas Gruber", "email": "thomas.gruber@contoso-test.onmicrosoft.com", "abteilung": "Montage",
+                "betreff": "Drucker druckt nur leere Seiten", "beschreibung": "Der Drucker im Büro Montage zieht Papier ein, druckt aber nichts.",
+                "dringlichkeit": "Normal", "mehrere_betroffen": false},
+    "ki_antwort": "Gerne! Hier ist die Einordnung: Kategorie Drucker, Dringlichkeit Normal."
+  },
+  {
+    "id": "T05",
+    "zweck": "KI unsicher: manuelle Prüfung",
+    "anfrage": {"name": "Lisa Maier", "email": "lisa.maier@contoso-test.onmicrosoft.com", "abteilung": "Verwaltung",
+                "betreff": "Komisches Verhalten", "beschreibung": "Seit gestern ist alles irgendwie langsam und manchmal kommen Fenster.",
+                "dringlichkeit": "Normal", "mehrere_betroffen": false},
+    "ki_antwort": "```json\n{\"kategorie\": \"Software\", \"dringlichkeit\": \"Normal\", \"genehmigung_noetig\": false, \"zusammenfassung\": \"Rechner langsam, unerwartete Fenster. Möglicherweise Schadsoftware, bitte prüfen.\", \"personenbezogene_daten\": false, \"sicherheit\": 0.45}\n```"
+  },
+  {
+    "id": "T06",
+    "zweck": "Admin-Rechte: Genehmigung immer nötig",
+    "anfrage": {"name": "Peter Steiner", "email": "peter.steiner@contoso-test.onmicrosoft.com", "abteilung": "Planung",
+                "betreff": "Software installieren", "beschreibung": "Ich brauche lokale Admin-Rechte, um ein Plugin für das Planungsprogramm zu installieren.",
+                "dringlichkeit": "Normal", "mehrere_betroffen": false},
+    "ki_antwort": "{\"kategorie\": \"Software\", \"dringlichkeit\": \"Normal\", \"genehmigung_noetig\": true, \"grund\": \"Erweiterte Rechte\", \"zusammenfassung\": \"Lokale Adminrechte für Plugin-Installation gewünscht.\", \"personenbezogene_daten\": false, \"sicherheit\": 0.84}"
+  },
+  {
+    "id": "T07",
+    "zweck": "Personenbezogene Daten in der Beschreibung",
+    "anfrage": {"name": "Eva Pichler", "email": "eva.pichler@contoso-test.onmicrosoft.com", "abteilung": "Verwaltung",
+                "betreff": "Zugriff auf Personalordner", "beschreibung": "Bitte Zugriff auf den Ordner Krankenstände 2026 für die neue Kollegin geben, SV-Nummer siehe Anhang.",
+                "dringlichkeit": "Normal", "mehrere_betroffen": false},
+    "ki_antwort": "{\"kategorie\": \"Zugang & Konto\", \"dringlichkeit\": \"Normal\", \"genehmigung_noetig\": true, \"grund\": \"Zugriff auf sensible Personaldaten\", \"zusammenfassung\": \"Zugriff auf einen Personalordner für eine neue Mitarbeiterin gewünscht.\", \"personenbezogene_daten\": true, \"sicherheit\": 0.81}"
+  },
+  {
+    "id": "T08",
+    "zweck": "Ohne KI-Schritt (z. B. keine AI-Builder-Credits): nur Regeln",
+    "anfrage": {"name": "Josef Leitner", "email": "josef.leitner@contoso-test.onmicrosoft.com", "abteilung": "Montage",
+                "betreff": "Outlook stürzt ab", "beschreibung": "Outlook stürzt beim Öffnen von Anhängen ab. Neustart hilft nicht.",
+                "dringlichkeit": "Normal", "mehrere_betroffen": false},
+    "ki_antwort": null
+  }
+]

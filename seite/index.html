@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fallstudie: IT-Anfragen mit Power Automate und KI – Günter Kohlhofer</title>
+<meta name="description" content="Fallstudie Microsoft 365: IT-Anfragen per Formular, KI-Einordnung mit festen Leitplanken, Genehmigung in Teams, Ablage in SharePoint.">
+<style>
+  :root{
+    --grund:#0f1c28; --flaeche:#152635; --band:#1a3045; --text:#e7eef4; --gedimmt:#a3b3c1;
+    --linie:#2b4258; --linie-stark:#5b7690; --gelb:#f2b705; --link:#8fc3f2; --gruen:#7fd1a0; --orange:#f0a35e;
+    --display:"Archivo","Arial Narrow",Arial,sans-serif;
+    --schrift:"Plex","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--grund)}
+  body{margin:0;background:var(--grund);color:var(--text);font:400 17px/1.6 var(--schrift)}
+  a{color:var(--link);text-underline-offset:3px} a:hover{color:#fff}
+  a:focus-visible{outline:3px solid var(--gelb);outline-offset:3px}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:var(--display);color:#fff;line-height:1.12;margin:0}
+  h1{font-weight:800;font-size:clamp(1.9rem,4.6vw,3.2rem);letter-spacing:-.01em}
+  h2{font-size:clamp(1.35rem,2.6vw,1.8rem);margin-bottom:18px}
+  h2::before{content:"";display:block;width:44px;height:4px;background:var(--gelb);margin-bottom:14px}
+  p{margin:0 0 .8em} ul{margin:0 0 .8em;padding-left:1.15em} li{margin:.3em 0}
+  b{color:#fff;font-weight:600}
+  header{padding:64px 0 44px;border-bottom:1px solid var(--linie)}
+  .zurueck{font-size:.93rem;color:var(--gedimmt);text-decoration:none}
+  .art{color:var(--gedimmt);font-weight:600;margin:18px 0 10px}
+  .kurz{font-size:1.12rem;max-width:42em;margin-top:18px}
+  .stand{margin-top:26px;padding:14px 18px;border-left:4px solid var(--orange);background:var(--flaeche);max-width:46em}
+  section{padding:52px 0;border-bottom:1px solid var(--linie)}
+  .ablauf{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:s}
+  .ablauf li{margin:0;background:var(--flaeche);border:1px solid var(--linie);border-radius:6px;padding:14px 14px 12px;counter-increment:s;position:relative}
+  .ablauf li::before{content:counter(s);font:700 .85rem/1 var(--display);color:var(--grund);background:var(--gelb);border-radius:3px;padding:3px 7px;display:inline-block;margin-bottom:8px}
+  .ablauf b{display:block}
+  .ablauf span{color:var(--gedimmt);font-size:.92rem}
+  .ablauf .ki{border-color:var(--gelb)}
+  .zweig{margin-top:14px;color:var(--gedimmt);font-size:.95rem}
+  table{width:100%;border-collapse:collapse;font-size:.96rem}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--linie);vertical-align:top}
+  th{font-family:var(--display);color:#fff;font-weight:700;background:var(--band)}
+  .tabelle{overflow-x:auto}
+  .marke{display:inline-block;font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:3px;white-space:nowrap}
+  .getestet{background:rgba(127,209,160,.15);color:var(--gruen);border:1px solid var(--gruen)}
+  .entwurf{background:rgba(240,163,94,.12);color:var(--orange);border:1px solid var(--orange)}
+  .offen{color:var(--gedimmt);border:1px solid var(--linie-stark)}
+  pre{background:#0c1721;border:1px solid var(--linie);border-radius:6px;padding:14px;overflow-x:auto;font-size:.86rem;line-height:1.45;color:#d7e3ec}
+  .zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+  .grundsatz{font-size:1.15rem;color:#fff;border-left:4px solid var(--gelb);padding-left:16px;max-width:40em}
+  footer{padding:36px 0 60px;color:var(--gedimmt);font-size:.93rem}
+  .marken{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .marken li{margin:0;border:1px solid var(--linie-stark);border-radius:3px;padding:2px 9px;font-size:.85rem;color:var(--gedimmt)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="zurueck" href="../">← Alle Projekte</a>
+    <p class="art">Fallstudie Microsoft 365 · Power Automate · KI mit Leitplanken</p>
+    <h1>IT-Anfragen, die nicht mehr im Postfach untergehen</h1>
+    <p class="kurz">Ein Formular statt Zuruf. Eine KI, die einordnet und zusammenfasst. Feste Regeln, die dafür sorgen, dass sie nichts freigibt, was ein Mensch freigeben muss. Gebaut nur mit Bordmitteln aus Microsoft 365.</p>
+    <ul class="marken"><li>Power Automate</li><li>Microsoft Forms</li><li>SharePoint</li><li>Teams-Genehmigungen</li><li>KI-Prompt</li><li>Python-Tests</li></ul>
+    <p class="stand"><b>Ehrlicher Stand, 27.11.2026:</b> Design, Regeln und 24 automatische Tests sind fertig. Der Flow ist noch nicht in einem echten Microsoft-365-Tenant gelaufen, deshalb gibt es hier noch keine Screenshots. Jeder Teil unten ist als <span class="marke getestet">getestet</span>, <span class="marke entwurf">Entwurf</span> oder <span class="marke offen">offen</span> markiert.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap zwei">
+    <div>
+      <h2>Das Problem</h2>
+      <p>In vielen Betrieben mit 20 bis 200 Leuten kommen IT-Anfragen per Anruf, Zuruf oder Mail an eine einzelne Person.</p>
+      <ul>
+        <li>Niemand sieht, was offen ist.</li>
+        <li>Die IT fragt bei vielen Anfragen erst einmal nach, worum es geht.</li>
+        <li>Neue Geräte oder Admin-Rechte werden „schnell erledigt“, ohne Freigabe der Abteilungsleitung.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Der Ansatz</h2>
+      <p>Kein neues Ticketsystem, sondern das, was mit Microsoft 365 Business ohnehin da ist.</p>
+      <p class="grundsatz">Die KI schlägt vor. Feste Regeln setzen die Grenzen. Im Zweifel entscheidet ein Mensch.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Der Ablauf</h2>
+    <ol class="ablauf">
+      <li><b>Formular</b><span>Microsoft Forms, nur für angemeldete Mitarbeiter:innen</span></li>
+      <li class="ki"><b>KI ordnet ein</b><span>Kategorie, Dringlichkeit, Zusammenfassung, Sicherheit als JSON</span></li>
+      <li><b>Antwort prüfen</b><span>Schema-Prüfung; bei Fehler Schlagwort-Regeln</span></li>
+      <li><b>Leitplanken</b><span>Genehmigung nie abschalten, Dringlichkeit nie senken</span></li>
+      <li><b>SharePoint-Liste</b><span>eine Zeile je Anfrage, mit Quelle der Einordnung</span></li>
+      <li><b>Bestätigung</b><span>Mail an die Person, die gefragt hat</span></li>
+      <li><b>Genehmigung</b><span>in Teams durch die Abteilungsleitung, wenn nötig</span></li>
+      <li><b>IT-Kanal</b><span>Post in Teams, nur mit Zusammenfassung</span></li>
+    </ol>
+    <p class="zweig">Unsicher (unter 0,6) oder ungültige KI-Antwort: Status „Manuelle Prüfung“, keine automatische Genehmigungsanfrage. Abgelehnt: Mail mit dem Kommentar der Leitung.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Die Leitplanken</h2>
+    <div class="tabelle"><table>
+      <thead><tr><th>Regel</th><th>Warum</th></tr></thead>
+      <tbody>
+        <tr><td>Kosten, Käufe und Admin-Rechte brauchen immer eine Freigabe. Die KI kann eine Genehmigung dazufordern, aber nie abschalten.</td><td>Eine falsche KI-Antwort darf kein Geld ausgeben und keine Rechte vergeben.</td></tr>
+        <tr><td>Die Dringlichkeit fällt nie unter die eigene Einschätzung. Ausfall bei mehreren Personen ist mindestens „Hoch“.</td><td>Die KI soll niemanden kleinreden.</td></tr>
+        <tr><td>KI-Sicherheit unter 0,6 → manuelle Prüfung.</td><td>Unklare Fälle sieht ein Mensch.</td></tr>
+        <tr><td>Kaputte Antwort, Zeitüberschreitung, keine Credits → Schlagwort-Regeln.</td><td>Der Ablauf bleibt nie hängen.</td></tr>
+        <tr><td>In Teams steht nur die Zusammenfassung.</td><td>Datensparsamkeit nach DSGVO.</td></tr>
+        <tr><td>Jede Zeile zeigt, ob KI, Regeln oder ein Mensch eingeordnet hat.</td><td>Transparenz; passt zur KI-Kompetenzpflicht der EU-KI-Verordnung (Art. 4).</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Warum die Regeln zuerst in Python stehen</h2>
+    <p>Einen Flow testet man in Power Automate, indem man Formulare abschickt und zuschaut. Das ist langsam und schwer zu wiederholen. Deshalb ist jede Regel zuerst als kleiner Python-Code beschrieben und mit 24 Tests abgesichert. Ein Skript erzeugt daraus die Ausdrücke für den Flow, und ein Test schlägt fehl, sobald Flow und Regeln auseinanderlaufen.</p>
+    <p>Testfall T02: Die (simulierte) KI erkennt einen Monitor-Kauf, vergisst aber die Genehmigung. Die Regel fängt das ab:</p>
+<pre>[T02] Zweiten Monitor bestellen
+    Neuanschaffung | Niedrig | Status: Genehmigung ausstehend | Quelle: KI
+    Genehmigung: leitung.planung@contoso-test.onmicrosoft.com
+    Hinweis: Genehmigung durch Regel ergänzt</pre>
+    <p style="color:var(--gedimmt);font-size:.93rem">Die KI-Antworten in den Testdaten sind von Hand geschrieben, um Fehlerfälle gezielt nachzustellen. Sie stammen nicht von einer echten KI.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Was getestet ist und was nicht</h2>
+    <div class="tabelle"><table>
+      <thead><tr><th>Teil</th><th>Stand</th></tr></thead>
+      <tbody>
+        <tr><td>Regeln und Leitplanken (Python, 24 Tests, GitHub Actions)</td><td><span class="marke getestet">getestet</span></td></tr>
+        <tr><td>Schema der KI-Antwort, gleich in Python und Flow</td><td><span class="marke getestet">getestet</span></td></tr>
+        <tr><td>Flow-Definition (Codeansicht-Format, Platzhalter statt echter IDs)</td><td><span class="marke entwurf">Entwurf</span></td></tr>
+        <tr><td>Prompt für die KI-Einordnung</td><td><span class="marke entwurf">Entwurf</span></td></tr>
+        <tr><td>SharePoint-Listen per PowerShell (PnP)</td><td><span class="marke entwurf">Entwurf</span></td></tr>
+        <tr><td>Laufender Flow in Microsoft 365, Screenshots, Trefferquote der KI</td><td><span class="marke offen">offen</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Nächster Schritt</h2>
+    <p>Aufbau in einer 30-Tage-Testversion von Microsoft 365 Business, Durchlauf aller Testfälle mit echten Formularen, Export der echten Flow-Definition. Danach kommen hier Screenshots des Ausführungsverlaufs und gemessene Zahlen dazu: Laufzeit bis zur Bestätigung, Trefferquote der KI, wie oft eine Leitplanke eingegriffen hat. Auch wenn die Zahlen schlecht sind.</p>
+    <p><a href="https://github.com/guenter-kohlhofer/m365-it-anfragen" rel="noopener">Code, Flow-Entwurf und Tests auf GitHub</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Günter Kohlhofer, IT-Techniker aus Graz. Rund zehn Jahre Praxis in Support, Rollouts und Endgeräteverwaltung (Microsoft MD-100/MD-101). Spezifiziert und gebaut mit Claude.</div>
+</footer>
+</body>
+</html>

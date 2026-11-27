@@ -1,0 +1,25 @@
+[T01] Passwort abgelaufen
+    Zugang & Konto | Hoch | Status: Neu | Quelle: KI
+[T02] Zweiten Monitor bestellen
+    Neuanschaffung | Niedrig | Status: Genehmigung ausstehend | Quelle: KI
+    Genehmigung: leitung.planung@contoso-test.onmicrosoft.com
+    Hinweis: Genehmigung durch Regel ergänzt
+[T03] Kein WLAN im Lager
+    Netzwerk & WLAN | Hoch | Status: Neu | Quelle: KI
+    Hinweis: Dringlichkeit von Normal auf Hoch angehoben
+[T04] Drucker druckt nur leere Seiten
+    Drucker | Normal | Status: Manuelle Prüfung | Quelle: Regeln
+    Hinweis: KI-Antwort verworfen (Kein gültiges JSON: Expecting value), Regeln verwendet
+[T05] Komisches Verhalten
+    Software | Normal | Status: Manuelle Prüfung | Quelle: KI
+    Hinweis: KI unsicher (0.45 < 0.6)
+[T06] Software installieren
+    Software | Normal | Status: Genehmigung ausstehend | Quelle: KI
+    Genehmigung: leitung.planung@contoso-test.onmicrosoft.com
+[T07] Zugriff auf Personalordner
+    Zugang & Konto | Normal | Status: Genehmigung ausstehend | Quelle: KI
+    Genehmigung: leitung.verwaltung@contoso-test.onmicrosoft.com
+    Hinweis: Personenbezogene Daten erkannt: Beschreibung nicht in Teams posten
+[T08] Outlook stürzt ab
+    Software | Normal | Status: Neu | Quelle: Regeln
+    Hinweis: KI-Schritt nicht ausgeführt, Regeln verwendet
