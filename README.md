@@ -96,7 +96,7 @@ Zahlen zu Zeitersparnis und Trefferquote der KI werden erst nach dem Test im Ten
 
 ## Hintergrund
 
-Gebaut von Günter Kohlhofer, IT-Techniker mit rund zehn Jahren Praxis in Support, Rollouts und Endgeräteverwaltung (Microsoft MD-100/MD-101). Spezifiziert und umgesetzt mit Claude als KI-Werkzeug.
+Gebaut von Günter Kohlhofer ([Portfolio](https://guenter-kohlhofer.github.io/portfolio/)), IT-Techniker mit rund zehn Jahren Praxis in Support, Rollouts und Endgeräteverwaltung (Microsoft MD-100/MD-101). Spezifiziert und umgesetzt mit Claude als KI-Werkzeug.
 
 ## Lizenz
 MIT
